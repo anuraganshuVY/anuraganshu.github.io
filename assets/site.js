@@ -10,7 +10,9 @@ theme.addEventListener('click', () => {
   try { localStorage.theme = root.dataset.theme; } catch {}
 });
 menu.addEventListener('click', () => {
-  menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true');
+  const open = menu.getAttribute('aria-expanded') !== 'true';
+  menu.setAttribute('aria-expanded', String(open));
+  if (open) document.querySelector('#nav a').focus();
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
@@ -60,7 +62,19 @@ if (form) {
     search.value = topic.value = year.value = '';
     status = '';
     update();
+    search.focus();
   });
   form.hidden = false;
   update();
+}
+
+// Only add keyboard stops to equations that actually need horizontal scrolling.
+if ('ResizeObserver' in window) {
+  const resize = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      if (target.scrollWidth > target.clientWidth + 1) target.tabIndex = 0;
+      else target.removeAttribute('tabindex');
+    }
+  });
+  document.querySelectorAll('.formula,.inline-math').forEach(node => resize.observe(node));
 }
